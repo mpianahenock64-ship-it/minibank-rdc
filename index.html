@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mini Bank Mobile</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<meta name="claude:search" content="Application de budget personnel Mini Bank Mobile. On suit son salaire, ses dépenses par catégorie, son épargne et ses soldes Cash, Airtel Money, Orange Money, M-Pesa et Banque, inscription par e-mail, bouton pour ajouter l’app à l’écran d’accueil, on colle un SMS de Mobile Money pour pré-remplir une opération, avec des boutons pour consulter son solde, son épargne et ses dépenses, des graphiques et un historique. Style application mobile à onglets, clair ou sombre.">
+<style>
+:root{--bg:#f2f7f4;--card:#fff;--tx:#14221b;--mu:#5f7168;--ac:#14915f;--g1:#0f7a4f;--g2:#0a4a33;--ok:#14915f;--bad:#d14343;--bd:#dde8e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1510;--card:#14211a;--tx:#eaf3ee;--mu:#93a89c;--ac:#3cc489;--bd:#24372c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1510;--card:#14211a;--tx:#eaf3ee;--mu:#93a89c;--ac:#3cc489;--bd:#24372c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:16px 16px 90px}
+.hero,.ih{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:18px;padding:20px}.ih{border-radius:0;padding:32px 20px}
+.thg{display:grid;gap:8px}.thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.thb{margin:0;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--tx);border:1px solid var(--bd);text-align:left;padding:10px}.thm .thb{justify-content:center}.thb.sel{border:2px solid var(--ac);font-weight:600}.thb i{width:22px;height:22px;border-radius:7px;flex:none}
+.hero b{display:block;font-size:2rem;margin:4px 0}.ih p{opacity:.9;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-top:14px}
+h1{margin:0 0 8px;font-size:1.15rem}h2{font-size:1rem;margin:0 0 10px}
+label{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd)}
+input,select{width:140px;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);text-align:right;font-size:1rem}
+.tot{display:flex;justify-content:space-between;font-weight:600;padding-top:10px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:1rem;margin-top:10px;cursor:pointer}
+.ih button{background:#fff;color:var(--ac);font-weight:600}
+.big{display:grid;gap:10px;margin-top:14px}.big button{margin:0;padding:16px;font-size:1.05rem;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.big button.on{border:2px solid var(--ac)}
+table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--bd)}td:last-child{text-align:right}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+canvas{width:100%}#leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem;margin-top:8px}#leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{margin:0;border-radius:0;background:none;color:var(--mu);font-size:.8rem;padding:10px 2px}nav button.on{color:var(--ac);font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center}.top button{width:auto;margin:0;background:none;color:var(--ac);padding:6px}
+li{margin:6px 0;line-height:1.45}footer{text-align:center;color:var(--mu);font-size:.85rem;padding:20px 0}
+[hidden]{display:none!important}
+.pb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;color:#fff;font-weight:700;font-size:.8rem;flex:none}.pl{display:inline-flex;align-items:center;gap:8px}
+#mnuP button{display:block;width:100%;margin:2px 0;text-align:left;background:none;color:var(--tx);border:0;padding:10px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}.tabs button{margin:0;padding:10px 2px;font-size:.82rem;background:var(--card);color:var(--tx);border:1px solid var(--bd)}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+/* ===== Style compagnon : carte héros, barre flottante ===== */
+main{padding-bottom:120px}
+.card{border-radius:22px;box-shadow:0 6px 22px rgba(10,40,28,.07)}
+.hero{border-radius:26px;padding:24px;box-shadow:0 12px 30px rgba(10,74,51,.28)}
+.top{margin-bottom:14px}
+.tabs{position:fixed;left:12px;right:80px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;margin:0;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.2);z-index:30;max-width:430px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:7px 0;font-size:.64rem;border:0;border-radius:999px;background:none;color:var(--mu)}
+.tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac);font-weight:700}
+#fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.28);z-index:31;display:flex;align-items:center;justify-content:center;padding:0;margin:0}
+#fab svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--bd);gap:10px}.tg small{display:block;color:var(--mu)}
+.sw{width:46px;height:26px;border-radius:99px;background:var(--bd);border:0;position:relative;padding:0;flex:none;margin:0}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--ac)}.sw.on::after{left:23px}
+:root[data-contrast="1"]{--bd:#6b7d73;--mu:#2f3e36}:root[data-contrast="1"][data-theme="dark"]{--bd:#8fa89a;--mu:#c7d6cd}
+:root[data-compact="1"] .card{padding:12px;margin-bottom:8px;border-radius:16px}
+:root[data-big="1"]{font-size:118%}
+:root[data-calm="1"] *{transition:none!important;animation:none!important}
+.pl{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}.pl small{letter-spacing:.08em;opacity:.8}.pl b{display:block;font-size:1.9rem;margin:4px 0}.pl span{opacity:.9;font-size:.85rem}
+.stp{margin:0 0 12px;padding-left:20px;font-size:.88rem;line-height:1.6;color:var(--mu)}.stp b{color:var(--tx)}
+.op{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px}.op small{display:block;color:var(--mu)}.op b{font-size:1.05rem;letter-spacing:.04em}.cp{margin:0;padding:8px 14px;font-size:.8rem;background:none;color:var(--ac);border:1px solid var(--ac)}
+.pw{background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid var(--ac);border-radius:14px;padding:14px;font-size:.9rem}.pw p{margin:6px 0 0}
+.av{width:96px;height:96px;border-radius:50%;margin:auto;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;background-size:cover;background-position:center;border:3px solid var(--bd)}.rapp{background:#fdebc8;color:#6b4300;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:.9rem}.rapp.late{background:#fbdcdc;color:#8a1f1f}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{flex:1;margin:0;background:none;color:var(--tx);border:1px solid var(--bd)}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px;align-items:flex-end;margin:6px 0}.row>input{min-width:0}.row>button{margin:0;white-space:nowrap}
+.it{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--bd)}.it>div,.it>span:first-child{flex:1;min-width:0}.it small{display:block;color:var(--mu)}.it button{margin:0;padding:6px 10px;font-size:.78rem}
+.gh,.gh2{background:none!important;color:var(--mu)!important;border:1px solid var(--bd)!important}.gh2{color:var(--ac)!important;border-color:var(--ac)!important}
+.tg2{font-size:.72rem;padding:3px 9px;border-radius:99px;background:var(--bd);white-space:nowrap}.tg2.ok{background:#d1f2e1;color:#0b6b43}.tg2.no{background:#fbdcdc;color:#a02020}.tg2.at{background:#fdebc8;color:#8a5a00}
+.mu2{color:var(--mu);font-size:.82rem}.neg2{color:#c0392b;font-size:.85rem}.ck{display:flex;gap:8px;align-items:center}.ck input{width:auto;margin:0}
+.bar{height:8px;border-radius:99px;background:var(--bd);margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}.pj{border-top:1px solid var(--bd);padding:10px 0}
+.cs{padding:9px 0;border-top:1px solid var(--bd);font-size:.9rem}.cs:first-child{border-top:0}
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a7f5a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></head><body>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="width:100%;max-width:340px;text-align:center"><p style="margin:0 0 6px;font-weight:700">Mini Bank Mobile</p><h2 id="lkT"></h2><input id="pin" type="password" inputmode="numeric" maxlength="4" aria-label="Code PIN" style="width:100%;text-align:center;font-size:1.6rem;letter-spacing:.5em"><p id="lkM" class="neg" style="min-height:1.2em"></p><button id="lkB">Valider</button></div></div>
+
+<div id="reg" hidden style="position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="width:100%;max-width:340px"><p style="margin:0 0 6px;font-weight:700;text-align:center">Mini Bank Mobile</p><h2 style="text-align:center">Inscription</h2><label>Nom<input id="rN" autocomplete="name" style="width:100%;box-sizing:border-box"></label><label>E-mail ou numéro de téléphone<input id="rE" autocomplete="email" placeholder="exemple@gmail.com ou 0990000000" style="width:100%;box-sizing:border-box"></label><label>Mot de passe<input id="rP" type="password" autocomplete="new-password" style="width:100%;box-sizing:border-box"></label><label id="rSl" hidden>Code reçu par SMS<input id="rS" inputmode="numeric" style="width:100%;box-sizing:border-box"></label><div id="cap"></div><p id="rM" class="neg" style="min-height:1.2em"></p><button id="rB" style="width:100%">S’inscrire</button><p style="text-align:center;font-size:.85rem"><a href="#" id="rTg">Déjà inscrit ? Se connecter</a><br><a href="#" id="rF">Mot de passe oublié ?</a></p></div></div>
+<div id="wid" hidden style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="width:100%;max-width:340px"><h2>Ajouter à l’écran d’accueil</h2><ol><li><b>Android (Chrome) :</b> touchez ⋮ en haut à droite, puis « Ajouter à l’écran d’accueil ».</li><li><b>iPhone (Safari) :</b> touchez Partager , puis « Sur l’écran d’accueil ».</li></ol><p style="color:var(--mu);font-size:.85rem">L’icône Mini Bank apparaîtra sur votre écran comme une application.</p><button id="wInst" hidden style="width:100%;margin-bottom:8px">Installer maintenant</button><button id="wX" style="width:100%">Fermer</button></div></div>
+<div id="gate" hidden style="position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="width:100%;max-width:340px;text-align:center"><p style="font-weight:700;margin:0 0 6px">Mini Bank Mobile</p><h2 id="gT">Vérification…</h2><p id="gM" style="color:var(--mu)"></p><p id="gC" style="font-size:1.6rem;font-weight:700;letter-spacing:.2em"></p><div id="pay" hidden style="text-align:left;margin:12px 0 4px"><div class="pl"><small>ABONNEMENT MINI BANK</small><b id="pPx"></b><span>Accès complet à l’application pendant 30 jours</span></div>
+<div id="pWait" hidden class="pw"><b>Paiement en cours de vérification</b><p>Référence envoyée : <span id="pSent"></span></p><p>Votre accès sera activé dès que l’administrateur aura confirmé la réception du paiement.</p></div>
+<div id="pForm"><ol class="stp"><li><b>Choisissez</b> un moyen de paiement ci-dessous.</li><li><b>Envoyez</b> le montant exact au numéro indiqué.</li><li><b>Saisissez</b> la référence de la transaction reçue par SMS.</li></ol><div id="pNum"></div>
+<label>Référence de la transaction<input id="pRef" placeholder="Ex. : MP241211.1234.A56789" autocomplete="off" style="width:100%;box-sizing:border-box"></label><p id="pM" style="min-height:1.2em;font-size:.85rem;margin:6px 0"></p><button id="pGo" style="width:100%">Confirmer mon paiement</button><p class="mu" style="font-size:.78rem;color:var(--mu);text-align:center;margin:8px 0 0">Chaque paiement est vérifié manuellement avant l’activation de l’accès.</p></div></div>
+<button id="gB" hidden>Accéder à l’application</button></div></div>
+<div id="prfP" hidden style="position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.5);overflow:auto;padding:16px"><div class="card" style="max-width:380px;margin:auto"><h2 style="text-align:center">Mon profil</h2>
+<div style="text-align:center"><div id="av" class="av"></div><label class="cp" style="display:inline-block;margin-top:8px;padding:8px 14px;border-radius:12px;cursor:pointer">Changer la photo<input id="avF" type="file" accept="image/*" hidden></label></div>
+<label>Nom complet<input id="pfN" style="width:100%;box-sizing:border-box"></label><label>Téléphone<input id="pfT" type="tel" placeholder="0970000000" style="width:100%;box-sizing:border-box"></label><label>Ville ou commune<input id="pfV" placeholder="Ex. : Lubumbashi" style="width:100%;box-sizing:border-box"></label>
+<p style="margin:10px 0 2px"><b>E-mail / contact :</b> <span id="pC"></span></p><p style="margin:2px 0"><b>Vérification :</b> <span id="pV"></span></p><p style="margin:2px 0 8px"><b>Accès :</b> <span id="pA"></span></p><p id="pfM" style="min-height:1.2em;font-size:.85rem"></p>
+<button id="pfS" style="width:100%">Enregistrer</button><button id="prfX" style="width:100%;margin-top:8px;background:none;color:var(--tx);border:1px solid var(--bd)">Fermer</button></div></div>
+<div id="thP" hidden style="position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="width:100%;max-width:340px;max-height:90vh;overflow:auto"><h2>Apparence et accessibilité</h2><p class="mu" style="margin:0 0 6px;color:var(--mu)">Choisissez votre thème, la taille du texte et plus encore.</p><div class="thg" id="thL"></div><div class="thm"><button class="thb" data-md="auto">Auto</button><button class="thb" data-md="light">Clair</button><button class="thb" data-md="dark">Sombre</button></div><div id="acc2"><div class="tg"><span>Contraste élevé</span><button class="sw" data-u="contrast"></button></div><div class="tg"><span>Cartes compactes</span><button class="sw" data-u="compact"></button></div><div class="tg"><span>Texte plus grand<small>Agrandit tout le texte</small></span><button class="sw" data-u="big"></button></div><div class="tg"><span>Réduire les animations<small>Transitions plus calmes</small></span><button class="sw" data-u="calm"></button></div></div><button id="thX" style="width:100%;margin-top:10px">Fermer</button></div></div>
+<section id="intro"><div class="ih"><small>MINI BANK MOBILE</small><h1 style="font-size:1.6rem">Gérez votre argent, votre épargne et vos comptes depuis votre téléphone</h1><p>Salaire, dépenses, épargne et soldes Cash, Airtel Money, Orange Money, M-Pesa et Banque au même endroit.</p><button class="go">Commencer →</button></div>
+<main><div class="card"><h2>Comment l’utiliser</h2><ol><li><b>Opérations :</b> saisissez le solde de chaque compte, puis vos revenus.</li><li><b>Ajoutez vos dépenses et entrées</b> en choisissant le compte et la catégorie.</li><li><b>Accueil :</b> consultez d’un appui votre solde, votre épargne et vos dépenses.</li><li><b>Graphiques :</b> voyez où part votre argent.</li></ol></div>
+<div class="card"><h2>Les avantages</h2><ul><li><b>Tout au même endroit</b> : revenus, dépenses, épargne et comptes.</li><li><b>Calculs automatiques</b> des soldes et totaux.</li><li><b>Adapté au Mobile Money</b> : Airtel, Orange, M-Pesa, Cash et Banque.</li><li><b>Données sécurisées</b>, sauvegardées sur votre compte et accessibles uniquement par vous.</li><li><b>Simple</b> : inscription rapide avec votre e-mail.</li></ul></div>
+<button class="go">Ouvrir l’application →</button><footer>Conçu par <b>Henock Mpiana</b></footer></main></section>
+
+<div id="app" hidden><main>
+<div class="top"><h1>Mini Bank Mobile</h1><span style="position:relative"><button id="mnu" aria-label="Menu" style="font-size:1.3rem;padding:6px 12px">☰</button><div id="mnuP" hidden style="position:absolute;right:0;top:110%;z-index:40;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px;min-width:190px;box-shadow:0 8px 24px rgba(0,0,0,.18)"><button id="prf">Mon profil</button><button id="thm">Thème</button><button id="chg">Code PIN</button><button id="wBtn">Installer sur l’écran</button><button id="info">Aide</button><button id="out">Déconnexion</button></div></span></div>
+<div class="tabs"><button data-t="acc" class="on">Accueil</button><button data-t="ops">Opérations</button><button data-t="gra">Graphiques</button><button data-t="his">Historique</button><button data-t="out">Outils</button></div>
+
+<section data-p="acc">
+<p id="uMail" style="margin:0 0 4px;font-size:.85rem;color:var(--mu)"></p><p id="sync" style="margin:0 0 10px;color:var(--mu);font-size:.85rem">Synchronisation en cours…</p>
+<div id="rapp" hidden class="rapp"></div>
+<div class="hero"><small>Disponible ce mois</small><b id="dispo"></b></div>
+<div class="big"><button data-v="solde">Vérifier mon solde</button><button data-v="ep">Vérifier mon épargne</button><button data-v="dep">Vérifier mes dépenses</button></div>
+<div class="card" id="det" hidden><h2 id="detT"></h2><table id="detB"></table><div class="tot"><span>Total</span><span id="detS"></span></div></div>
+</section>
+
+<section data-p="ops" hidden>
+<div class="card"><h2>Mes comptes</h2><div id="cpt"></div><label>Ma banque <select id="bq"><option value="">Choisir ma banque</option><option>Rawbank</option><option>Equity BCDC</option><option>TMB (Trust Merchant Bank)</option><option>Ecobank RDC</option><option>Access Bank RDC</option><option>Afriland First Bank</option><option>BGFIBank RDC</option><option>FBNBank RDC</option><option>Sofibanque</option><option>Standard Bank (Stanbic)</option><option>UBA RDC</option><option>Advans Banque</option><option>Solidaire Banque</option><option>Autre banque</option></select></label></div>
+<div class="card"><h2>Transfert entre comptes</h2><label>De <select id="trA"></select></label><label>Vers <select id="trB"></select></label><label>Montant <input id="trM" type="number" placeholder="0"></label><p id="trR" style="min-height:1em;font-size:.85rem;margin:4px 0"></p><button id="trG">Transférer</button></div>
+<div class="card"><h2>Revenus</h2><label>Salaire / divers <input id="salaire" type="number"></label><label>Premier dépôt <input id="depot" type="number"></label></div>
+<div class="card"><h2>Nouvelle opération</h2>
+<label>Coller un SMS Airtel / Orange / M-Pesa (facultatif)<textarea id="sms" rows="3" placeholder="Collez ici le SMS de confirmation…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:10px;font:inherit;margin-top:4px;background:var(--card);color:var(--tx)"></textarea></label>
+<button id="smsB" style="background:var(--card);color:var(--ac);border:1px solid var(--ac);margin-top:6px">Lire le SMS</button>
+<p id="smsM" style="font-size:.85rem;color:var(--mu);min-height:1em;margin:6px 0 0"></p>
+<label>Type <select id="tT"><option>Dépense</option><option>Entrée</option></select></label>
+<label>Compte <select id="tC"></select></label>
+<label>Catégorie <select id="tK"></select></label>
+<label>Montant <input id="tM" type="number" placeholder="0"></label>
+<button id="tAdd">Ajouter l’opération</button></div>
+<div class="card"><h2>Sorties du mois</h2><div id="cats"></div></div>
+<div class="card"><h2>Clôturer le mois</h2><label>Mois <select id="mois"></select></label><label>Année <input id="annee" type="number"></label><button id="clo">Enregistrer l’épargne du mois</button></div>
+</section>
+
+<section data-p="gra" hidden>
+<div class="card"><h2>Répartition des sorties</h2><canvas id="pie" height="220"></canvas><div id="leg"></div></div>
+<div class="card"><h2>Épargne par mois</h2><canvas id="bar" height="200"></canvas></div>
+</section>
+
+<section data-p="his" hidden>
+<div class="card"><h2>Dernières opérations</h2><table id="txs"></table></div>
+<div class="card"><h2>Épargne par mois</h2><table id="hist"></table></div>
+</section>
+<section data-p="out" hidden>
+<div class="card"><h2>Devise d’affichage</h2><div class="seg"><button id="dvF" class="on">FC</button><button id="dvU">USD</button></div><label>Taux : 1 USD = (en FC)<input id="tx" type="number" inputmode="decimal" style="width:100%;box-sizing:border-box"></label><p class="mu2">Les montants se saisissent toujours en FC. L’affichage se convertit selon ce taux, que vous modifiez à tout moment.</p></div>
+<div class="card"><h2>Conseils du mois</h2><div id="cons"></div><div class="row"><button id="rpS">Partager mon rapport</button><button id="rpW" class="gh2">WhatsApp</button></div></div>
+<div class="card"><h2>Factures et échéances</h2><p class="mu2" style="margin:0 0 8px">Total à payer : <b id="fTot"></b></p><label>Nom de la facture<input id="fN" placeholder="Ex. : Électricité (SNEL)" style="width:100%;box-sizing:border-box"></label><div class="row"><label style="flex:1">Montant (FC)<input id="fM" type="number" inputmode="numeric" style="width:100%;box-sizing:border-box"></label><label style="flex:1">Échéance<input id="fD" type="date" style="width:100%;box-sizing:border-box"></label></div><label class="ck"><input id="fR" type="checkbox"> Se répète chaque mois</label><p id="fE" class="neg2" style="min-height:1em;margin:4px 0"></p><button id="fA" style="width:100%">Ajouter la facture</button><div id="fL" style="margin-top:10px"></div><button id="nt" class="gh2" style="width:100%;margin-top:8px">Activer les rappels sur ce téléphone</button></div>
+<div class="card"><h2>Budgets de projet</h2><p class="mu2" style="margin:0 0 8px">Voyage, événement, chantier… un budget et un suivi séparés pour chacun.</p><div class="row"><input id="pN" placeholder="Nom du projet" style="flex:2"><input id="pB" type="number" inputmode="numeric" placeholder="Budget FC" style="flex:1"></div><p id="pE" class="neg2" style="min-height:1em;margin:4px 0"></p><button id="pA" style="width:100%">Créer le projet</button><div id="pL" style="margin-top:10px"></div></div>
+</section>
+
+
+<footer>Conçu par <b>Henock Mpiana</b> · Mini Bank Mobile © <span id="an"></span></footer>
+</main>
+</div>
+
+<script>
+const CATS=["Épargne","Famille","Imprévus","Internet","Logement","Restauration","Santé","Transport","Vêtements","Business"];
+const ICO={"Épargne":"","Famille":"","Imprévus":"","Internet":"","Logement":"","Restauration":"","Santé":"","Transport":"","Vêtements":"","Business":""};
+const CPT={"Cash":["C","#475467"],"Airtel Money":["A","#c8102e"],"Orange Money":["O","#e8700a"],"M-Pesa":["M","#1a8a4a"],"Banque":["B","#2f6fed"]};
+const pb=k=>`<span class="pb" style="background:${CPT[k][1]}">${CPT[k][0]}</span>`;
+const COL=["#2f6fed","#14915f","#d14343","#f59e0b","#8b5cf6","#ec4899","#06b6d4","#84cc16","#f97316","#64748b"];
+const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+let s={salaire:45000,depot:20000,dep:{"Épargne":5000},hist:[{a:2026,m:"Novembre",v:5000}]};
+try{const x=localStorage.getItem("minibank");if(x)s=JSON.parse(x)}catch(e){}
+function norm(){s.comptes=s.comptes||{};Object.keys(CPT).forEach(k=>s.comptes[k]=+s.comptes[k]||0);s.tx=s.tx||[];s.dep=s.dep||{};s.hist=s.hist||[]}norm();let cloud=null,tm;
+const $=i=>document.getElementById(i),f=n=>(window.dv&&window.dv.usd&&window.dv.t>0)?(n/window.dv.t).toLocaleString("fr-FR",{maximumFractionDigits:2})+" $":n.toLocaleString("fr-FR")+" FC",sum=a=>a.reduce((x,y)=>x+y,0);
+const opt=a=>a.map(k=>`<option>${k}</option>`).join("");
+$("cats").innerHTML=CATS.map(c=>`<label>${c}<input type="number" data-c="${c}"></label>`).join("");
+$("cpt").innerHTML=Object.keys(CPT).map(k=>`<label><span class="pl">${pb(k)}${k}</span><input type="number" data-k="${k}"></label>`).join("");
+$("tC").innerHTML=opt(Object.keys(CPT));$("trA").innerHTML=$("trB").innerHTML=opt(Object.keys(CPT));$("trB").selectedIndex=1;$("tK").innerHTML=opt(CATS);$("mois").innerHTML=opt(MOIS);
+const d=new Date();$("mois").value=MOIS[d.getMonth()];$("annee").value=d.getFullYear();$("an").textContent=d.getFullYear();
+let vue="";
+function detail(){if(!vue)return;let rows,t;
+ if(vue=="solde"){t="Mon solde par compte";rows=Object.keys(CPT).map(k=>[`<span class="pl">${pb(k)}${k}</span>`,s.comptes[k]||0])}
+ else if(vue=="ep"){t="Mon épargne";rows=[["Premier dépôt",s.depot]].concat(s.hist.map(h=>[h.m+" "+h.a,h.v]))}
+ else{t="Mes dépenses du mois";rows=CATS.map(c=>[c,+s.dep[c]||0]).filter(r=>r[1])}
+ $("detT").textContent=t;$("detB").innerHTML=rows.length?rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[1]<0?"neg":""}">${f(r[1])}</td></tr>`).join(""):"<tr><td>Rien pour le moment</td></tr>";
+ $("detS").textContent=f(sum(rows.map(r=>r[1])));$("det").hidden=false;
+ document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==vue))}
+function cv(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=+c.getAttribute("height");c.width=w*r;c.height=h*r;const x=c.getContext("2d");x.scale(r,r);x.font="12px system-ui";x.fillStyle=getComputedStyle(document.body).color;return[x,w,h]}
+function charts(){if(!$("pie").clientWidth)return;
+ let[x,w,h]=cv("pie");const v=CATS.map(c=>+s.dep[c]||0),t=sum(v);let a=-Math.PI/2;const R=h/2-10;
+ if(!t)x.fillText("Aucune sortie",w/2-40,h/2);
+ v.forEach((n,i)=>{if(!n)return;const e=a+n/t*2*Math.PI;x.beginPath();x.moveTo(w/2,h/2);x.arc(w/2,h/2,R,a,e);x.fillStyle=COL[i];x.fill();a=e});
+ $("leg").innerHTML=CATS.map((c,i)=>v[i]?`<span><i style="background:${COL[i]}"></i>${c} ${Math.round(v[i]/t*100)}%</span>`:"").join("");
+ [x,w,h]=cv("bar");const H=s.hist.slice(-6),m=Math.max(1,...H.map(q=>q.v)),bw=w/Math.max(H.length,1),tc=getComputedStyle(document.body).color;
+ H.forEach((q,i)=>{const bh=(h-40)*q.v/m;x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--ac");x.fillRect(i*bw+bw*.2,h-22-bh,bw*.6,bh);x.fillStyle=tc;x.fillText(q.m.slice(0,3)+" "+String(q.a).slice(2),i*bw+bw*.2,h-6);x.fillText(q.v.toLocaleString("fr-FR"),i*bw+bw*.2,h-26-bh)})}
+function render(){
+ $("bq").value=s.banque||"";
+ const so=sum(CATS.map(c=>+s.dep[c]||0)),r=s.salaire-so;
+ $("dispo").textContent=f(r);$("dispo").className=r<0?"neg":"";
+ $("salaire").value=s.salaire;$("depot").value=s.depot;
+ document.querySelectorAll("[data-c]").forEach(i=>{if(i!==document.activeElement)i.value=s.dep[i.dataset.c]||0});
+ document.querySelectorAll("[data-k]").forEach(i=>{if(i!==document.activeElement)i.value=s.comptes[i.dataset.k]||0});
+ $("txs").innerHTML=s.tx.length?s.tx.map(x=>`<tr><td>${x.d} · ${x.c}${x.k?" · "+x.k:""}</td><td class="${x.t=="Dépense"?"neg":"pos"}">${x.t=="Dépense"?"−":"+"}${f(x.m)}</td></tr>`).join(""):"<tr><td>Aucune opération</td></tr>";
+ $("hist").innerHTML=s.hist.length?s.hist.map(h=>`<tr><td>${h.m} ${h.a}</td><td class="pos">${f(h.v)}</td></tr>`).join(""):"<tr><td>Aucun mois enregistré</td></tr>";
+ detail();charts();if(cloud){clearTimeout(tm);tm=setTimeout(()=>cloud.set({json:JSON.stringify(s)}).catch(()=>{}),800)}try{localStorage.setItem("minibank",JSON.stringify(s))}catch(e){}}
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.c)s.dep[t.dataset.c]=+t.value||0;if(t.dataset.k)s.comptes[t.dataset.k]=+t.value||0;
+ if(t.id=="salaire")s.salaire=+t.value||0;if(t.id=="depot")s.depot=+t.value||0;
+ if(t.dataset.c||t.dataset.k||t.id=="salaire"||t.id=="depot")render()});
+$("tT").onchange=()=>$("tK").disabled=$("tT").value=="Entrée";
+$("tAdd").onclick=()=>{const m=+$("tM").value;if(!m)return;const t=$("tT").value,c=$("tC").value,k=$("tK").value;
+ if(t=="Dépense"){s.comptes[c]-=m;s.dep[k]=(+s.dep[k]||0)+m}else s.comptes[c]+=m;
+ s.tx.unshift({d:new Date().toLocaleDateString("fr-FR"),t,c,k:t=="Dépense"?k:"",m});s.tx=s.tx.slice(0,30);$("tM").value="";
+ $("sms").value="";$("smsM").textContent="";$("tAdd").textContent="Ajoutée";setTimeout(()=>$("tAdd").textContent="Ajouter l’opération",1500);render()};
+
+function lireSMS(t){const r={},l=t.toLowerCase();
+ if(/airtel/.test(l))r.c="Airtel Money";else if(/orange/.test(l))r.c="Orange Money";else if(/m-?pesa|vodacom|tid:\s*[a-z]{2}\d{6}\.\d{4}/.test(l))r.c="M-Pesa";
+ if(/re[çc]u|received|credit|cr[ée]dit|d[ée]p[oô]t|deposit/.test(l))r.t="Entrée";
+ else if(/envoy|sent|pay[ée]|paid|paiement|payment|retrait|withdraw|achat|d[ée]bit|transf[ée]r/.test(l))r.t="Dépense";
+ const m=t.match(/(?:CDF|FC|USD|\$)\s*([\d][\d\s.,]*\d|\d)/i)||t.match(/([\d][\d\s.,]*\d|\d)\s*(?:CDF|FC|USD|\$)/i)||t.match(/(?:montant|amount)\D{0,5}([\d][\d\s.,]*\d|\d)/i);
+ if(m){let n=m[1].replace(/\s/g,"");const q=n.match(/^(.*?)[.,](\d{1,2}|\d{4,})$/);if(q)n=q[1];r.m=+n.replace(/[.,]/g,"")||0;r.usd=/usd|\$/i.test(m[0])}
+ if(/bundle|forfait|data|internet|cr[ée]dit d.appel|airtime/.test(l))r.k="Internet";
+ return r}
+$("smsB").onclick=()=>{const r=lireSMS($("sms").value);
+ if(!r.m){$("smsM").textContent="Montant introuvable dans ce SMS. Saisissez-le à la main.";return}
+ if(r.t)$("tT").value=r.t;if(r.c)$("tC").value=r.c;$("tM").value=r.m;if(r.k)$("tK").value=r.k;$("tK").disabled=$("tT").value=="Entrée";
+ $("smsM").textContent="Lu : "+$("tT").value+" · "+$("tC").value+" · "+f(r.m)+(r.usd?" (montant en USD)":"")+". Vérifiez, choisissez la catégorie puis ajoutez.";}
+$("clo").onclick=()=>{const a=+$("annee").value,m=$("mois").value,v=+s.dep["Épargne"]||0;
+ const k=s.hist.find(h=>h.a==a&&h.m==m);if(k)k.v=v;else s.hist.push({a,m,v});
+ $("clo").textContent="Enregistré";setTimeout(()=>$("clo").textContent="Enregistrer l’épargne du mois",1500);render()};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{vue=vue==b.dataset.v?"":b.dataset.v;if(!vue){$("det").hidden=true;b.classList.remove("on")}detail()});
+function onglet(p){document.querySelectorAll("[data-p]").forEach(x=>x.hidden=x.dataset.p!=p);document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==p));scrollTo(0,0);charts()}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>onglet(b.dataset.t));
+function ecran(app){$("intro").hidden=app;$("app").hidden=!app;scrollTo(0,0);if(app){charts();try{localStorage.setItem("mbvu","1")}catch(e){}}}
+let usr=null;
+function showU(){$("uMail").textContent=usr?""+usr.n+" · "+usr.e:""}showU();
+document.querySelectorAll(".go").forEach(b=>b.onclick=()=>{if(usr)ecran(true);else $("reg").hidden=false});
+
+let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("wInst").hidden=false});
+$("wBtn").onclick=()=>$("wid").hidden=false;$("wX").onclick=()=>$("wid").hidden=true;$("wInst").onclick=async()=>{if(dp){dp.prompt();dp=null;$("wInst").hidden=true}};$("info").onclick=()=>ecran(false);
+addEventListener("resize",charts);$("bq").onchange=()=>{s.banque=$("bq").value;render()};
+
+let ok=false,mode="";
+async function hh(x){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mbm:"+x));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
+function verrou(m){mode=m;$("lkT").textContent=m=="new"?"Créez votre code à 4 chiffres":"Entrez votre code";$("pin").value="";$("lkM").textContent="";$("lock").hidden=false;$("pin").focus()}
+$("lkB").onclick=async()=>{const v=$("pin").value;if(!/^\d{4}$/.test(v)){$("lkM").textContent="Entrez 4 chiffres";return}
+ if(mode=="new"){s.pin=await hh(v);ok=true;$("lock").hidden=true;render()}
+ else if(await hh(v)==s.pin){ok=true;$("lock").hidden=true}else{$("lkM").textContent="Code incorrect";$("pin").value=""}};
+$("pin").onkeydown=e=>{if(e.key=="Enter")$("lkB").click()};
+$("chg").onclick=()=>verrou("new");
+const TH={vert:["Vert finance","#14915f","#0f7a4f","#0a4a33"],nuit:["Bleu nuit et or","#c08a1e","#13234a","#0a1430"],violet:["Violet fintech","#7c4dff","#6a3df0","#3b1fa8"],bleu:["Bleu classique","#2f6fed","#2f6fed","#6a3df0"]};
+$("thL").innerHTML=Object.keys(TH).map(k=>`<button class="thb" data-th="${k}"><i style="background:linear-gradient(135deg,${TH[k][2]},${TH[k][3]})"></i>${TH[k][0]}</button>`).join("");
+function theme(){const t=TH[s.th]||TH.vert,r=document.documentElement;r.style.setProperty("--ac",t[1]);r.style.setProperty("--g1",t[2]);r.style.setProperty("--g2",t[3]);
+ if(s.mode=="light"||s.mode=="dark")r.dataset.theme=s.mode;else delete r.dataset.theme;
+ document.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("sel",b.dataset.th==(TH[s.th]?s.th:"vert")));
+ document.querySelectorAll("[data-md]").forEach(b=>b.classList.toggle("sel",b.dataset.md==(s.mode||"auto")));charts()}
+document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{s.th=b.dataset.th;theme();render()});
+document.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{s.mode=b.dataset.md;theme();render()});
+theme();
+verrou(s.pin?"ask":"new");
+render();
+
+
+/* ===== CONFIGURATION FIREBASE : collez ici vos valeurs ===== */
+const firebaseConfig={apiKey:"AIzaSyDlgpu07xiXeLqhgq32vnpOMBB3UYS-eGQ",authDomain:"mini-bank-mobile.firebaseapp.com",projectId:"mini-bank-mobile",storageBucket:"mini-bank-mobile.firebasestorage.app",messagingSenderId:"316304015806",appId:"1:316304015806:web:bb024a37cc5a48d1e539ef"};
+const ADMIN_EMAIL="mpianahenock64@gmail.com";
+/* ============================================================ */
+/* ===== ABONNEMENT : modifiez ici ===== */
+const PRIX="2 $ par mois";
+const NUMEROS={"Airtel Money":"0979494238","Orange Money":"0850398566"};
+/* ===================================== */
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),fdb=firebase.firestore();auth.languageCode="fr";
+const G=(t,m,c)=>{$("pay").hidden=true;$("gate").hidden=false;$("gT").textContent=t;$("gM").textContent=m||"";$("gC").textContent=c||"";$("gB").hidden=true};
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let login=false,conf=null,unsub=null;
+$("rTg").onclick=e=>{e.preventDefault();login=!login;$("rB").textContent=login?"Se connecter":"S’inscrire";$("rTg").textContent=login?"Pas de compte ? S’inscrire":"Déjà inscrit ? Se connecter";$("rN").parentNode.hidden=login};
+const tel=v=>{v=v.replace(/[\s-]/g,"");if(/^0\d{9}$/.test(v))v="+243"+v.slice(1);return /^\+\d{9,14}$/.test(v)?v:null};
+$("rB").onclick=async()=>{const M=t=>$("rM").textContent=t,n=$("rN").value.trim(),e=$("rE").value.trim(),pw=$("rP").value;
+try{if(conf){await conf.confirm($("rS").value.trim());return}
+ if(!login&&!n)return M("Entrez votre nom.");
+ const t=tel(e);
+ if(t){localStorage.setItem("mbnom",n);window.rv=window.rv||new firebase.auth.RecaptchaVerifier("cap",{size:"invisible"});conf=await auth.signInWithPhoneNumber(t,window.rv);$("rSl").hidden=false;$("rB").textContent="Valider le code";return M("Un code vous a été envoyé par SMS.")}
+ if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e))return M("E-mail ou numéro invalide.");
+ if(pw.length<6)return M("Mot de passe : 6 caractères minimum.");
+ if(login)await auth.signInWithEmailAndPassword(e,pw);else{localStorage.setItem("mbnom",n);const r=await auth.createUserWithEmailAndPassword(e,pw);await r.user.sendEmailVerification()}
+}catch(x){M("Erreur : "+(x.code||x.message))}};
+async function sync(uid){const ref=fdb.doc("donnees/"+uid);try{const d=await ref.get();if(d.exists){s=JSON.parse(d.data().json);norm();theme();render()}else ref.set({json:JSON.stringify(s)})}catch(e){}cloud={set:o=>ref.set(o)};$("sync").textContent="Données sauvegardées sur votre compte";if(s.pin&&!ok)verrou("ask")}
+$("out").onclick=async()=>{if(!confirmOut)return;await auth.signOut();try{localStorage.removeItem("minibank")}catch(e){}location.reload()};let confirmOut=true;
+$("rF").onclick=async e=>{e.preventDefault();const v=$("rE").value.trim();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v))return $("rM").textContent="Entrez d’abord votre adresse e-mail ci-dessus.";try{await auth.sendPasswordResetEmail(v);$("rM").textContent="Un e-mail de réinitialisation a été envoyé à "+v+". Pensez à vérifier les spams."}catch(x){$("rM").textContent=x.code=="auth/user-not-found"?"Aucun compte avec cette adresse.":"Erreur : "+(x.code||x.message)}};
+const PAY=async uid=>{$("pay").hidden=false;$("pPx").textContent=PRIX;
+$("pNum").innerHTML=Object.entries(NUMEROS).map(([k,v])=>`<div class="op"><div><small>${esc(k)}</small><b>${esc(v)}</b></div><button class="cp" data-n="${esc(v)}">Copier</button></div>`).join("");
+$("pNum").onclick=async e=>{const n=e.target.dataset.n;if(!n)return;try{await navigator.clipboard.writeText(n);e.target.textContent="Copié";setTimeout(()=>e.target.textContent="Copier",1500)}catch(x){}};
+const show=r=>{$("pWait").hidden=!r;$("pForm").hidden=!!r;if(r)$("pSent").textContent=r};
+try{const d=await fdb.doc("demandes/"+uid).get();const v=d.exists?d.data():{};show(v.statut=="en attente"&&v.paiement?v.paiement:"")}catch(x){show("")}
+$("pGo").onclick=async()=>{const r=$("pRef").value.trim();if(r.length<4)return $("pM").textContent="Entrez la référence reçue par SMS.";const k=r.toUpperCase().replace(/[^A-Z0-9._-]/g,"");if(k.length<4)return $("pM").textContent="Référence invalide.";$("pGo").disabled=true;
+try{await fdb.doc("references/"+k).set({uid,date:Date.now()})}catch(x){$("pM").textContent="Cette référence a déjà été utilisée ou n’est pas acceptée. Vérifiez-la ou contactez l’administrateur.";$("pGo").disabled=false;return}
+try{await fdb.doc("demandes/"+uid).update({paiement:r,statut:"en attente",datePaiement:Date.now()});show(r)}catch(x){$("pM").textContent="Erreur : "+(x.code||x.message)}$("pGo").disabled=false}};
+auth.onAuthStateChanged(async u=>{if(unsub){unsub();unsub=null}
+ if(!u){$("gate").hidden=true;$("reg").hidden=false;return}
+ window.profil={v:u.email?(u.emailVerified?"E-mail confirmé":"E-mail non confirmé"):"Téléphone confirmé par SMS",a:"Validé par l’administrateur"};$("reg").hidden=true;usr={n:localStorage.getItem("mbnom")||"",e:u.email||u.phoneNumber};showU();
+ if(u.email&&!u.emailVerified){G("Vérifiez votre e-mail","Un message de confirmation a été envoyé à "+u.email+". Cliquez sur le lien, puis revenez ici.");$("gB").hidden=false;$("gB").textContent="J’ai confirmé";$("gB").onclick=async()=>{await u.reload();location.reload()};return}
+ if(u.email===ADMIN_EMAIL){G("Compte administrateur","Utilisez l’application Mini Bank Admin pour gérer les utilisateurs.");return}
+ G("Vérification…");
+ unsub=fdb.doc("acces/"+u.uid).onSnapshot(async sn=>{
+  if(sn.exists&&sn.data().ok&&sn.data().fin&&sn.data().fin<Date.now()){G("Abonnement expiré","Renouvelez votre abonnement pour continuer à utiliser Mini Bank.");PAY(u.uid)}
+  else if(sn.exists&&sn.data().ok){$("gate").hidden=true;await sync(u.uid);ecran(true)}
+  else if(sn.exists)G("Accès bloqué","Votre compte a été refusé ou bloqué. Contactez l’administrateur.");
+  else{const d=fdb.doc("demandes/"+u.uid);if(!(await d.get()).exists)await d.set({nom:usr.n,contact:usr.e,statut:"en attente",date:Date.now()});G("En attente","Pour activer votre compte, payez l’abonnement puis envoyez la référence. L’administrateur validera votre accès.");PAY(u.uid)}
+ },()=>G("Erreur","Impossible de vérifier votre accès."))});
+
+window.profil=window.profil||{v:"Compte de démonstration",a:"Aperçu"};
+$("mnu").onclick=e=>{e.stopPropagation();$("mnuP").hidden=!$("mnuP").hidden};document.addEventListener("click",()=>$("mnuP").hidden=true);
+$("prf").onclick=()=>{$("pN").textContent=(usr&&usr.n)||"—";$("pC").textContent=(usr&&usr.e)||"—";$("pV").textContent=profil.v;$("pA").textContent=profil.a;$("prfP").hidden=false};$("prfX").onclick=()=>$("prfP").hidden=true;
+$("trG").onclick=()=>{const a=$("trA").value,b=$("trB").value,m=+$("trM").value,R=t=>$("trR").textContent=t;if(a==b)return R("Choisissez deux comptes différents.");if(!(m>0))return R("Entrez un montant valide.");if((+s.comptes[a]||0)<m)return R("Solde insuffisant sur "+a+".");s.comptes[a]=(+s.comptes[a]||0)-m;s.comptes[b]=(+s.comptes[b]||0)+m;$("trM").value="";document.querySelectorAll("[data-k]").forEach(i=>{if(i.dataset.k in s.comptes)i.value=s.comptes[i.dataset.k]});render();R("Transfert effectué : "+f(m)+" de "+a+" vers "+b+".")};
+$("thm").onclick=()=>$("thP").hidden=false;$("thX").onclick=()=>$("thP").hidden=true;
+
+(()=>{const I={acc:'<path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/>',ops:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',gra:'<path d="M5 20V10M12 20V4M19 20v-7"/>',his:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',out:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+document.querySelectorAll(".tabs button").forEach(b=>{const k=b.dataset.t;b.innerHTML='<svg viewBox="0 0 24 24">'+(I[k]||"")+'</svg><span>'+b.textContent+'</span>'});
+const f=document.createElement("button");f.id="fab";f.setAttribute("aria-label","Nouvelle opération");f.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';f.onclick=()=>document.querySelector('.tabs [data-t="ops"]').click();document.body.appendChild(f);
+const R=document.documentElement;let U={};try{U=JSON.parse(localStorage.getItem("mbui"))||{}}catch(e){}
+const ap=()=>{["contrast","compact","big","calm"].forEach(k=>{if(U[k])R.dataset[k]="1";else delete R.dataset[k]});document.querySelectorAll(".sw").forEach(b=>b.classList.toggle("on",!!U[b.dataset.u]))};
+document.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{U[b.dataset.u]=!U[b.dataset.u];try{localStorage.setItem("mbui",JSON.stringify(U))}catch(e){}ap()});ap()})();
+
+let PF={};const ini=n=>(n||"?").trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
+const drawAv=()=>{const e=$("av");if(PF.photo){e.style.backgroundImage="url("+PF.photo+")";e.textContent=""}else{e.style.backgroundImage="";e.textContent=ini($("pfN").value||(usr&&usr.n))}};
+$("avF").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=200;const s=Math.min(im.width,im.height),x=c.getContext("2d");x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,200,200);PF.photo=c.toDataURL("image/jpeg",.75);drawAv()};im.src=r.result};r.readAsDataURL(f)};
+$("prf").onclick=async()=>{const u=auth.currentUser;if(!u)return;$("pfM").textContent="";$("pC").textContent=u.email||u.phoneNumber||"";$("pV").textContent=window.profil.v;$("pA").textContent=window.profil.a;
+try{const d=await fdb.doc("profils/"+u.uid).get();PF=d.exists?d.data():{}}catch(x){PF={}}
+$("pfN").value=PF.nom||(usr&&usr.n)||"";$("pfT").value=PF.tel||(u.phoneNumber||"");$("pfV").value=PF.ville||"";drawAv();$("prfP").hidden=false};
+$("pfN").oninput=drawAv;
+$("pfS").onclick=async()=>{const u=auth.currentUser,n=$("pfN").value.trim();if(!n)return $("pfM").textContent="Entrez votre nom.";try{await fdb.doc("profils/"+u.uid).set({nom:n,tel:$("pfT").value.trim(),ville:$("pfV").value.trim(),photo:PF.photo||"",maj:Date.now()});usr.n=n;showU();$("pfM").textContent="Profil enregistré."}catch(x){$("pfM").textContent="Erreur : "+(x.code||x.message)}};
+
+(()=>{const T=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dd=x=>Math.round((new Date(x+"T00:00:00")-new Date(T()+"T00:00:00"))/864e5),E=x=>String(x??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),fr=x=>x.split("-").reverse().join("/");
+const addM=x=>{const d=new Date(x+"T00:00:00");d.setMonth(d.getMonth()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const G=()=>{s.fact=s.fact||[];s.proj=s.proj||[];s.taux=+s.taux>0?+s.taux:2800;s.dvu=!!s.dvu;window.dv={usd:s.dvu,t:s.taux}},id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+let RP="";
+function conseils(due){const rev=(+s.salaire||0)+(+s.depot||0),dp=CATS.map(c=>[c,+s.dep[c]||0]),tot=sum(dp.map(x=>x[1])),reste=rev-tot,L=[];
+if(!rev)L.push("Renseignez vos revenus dans l’onglet Opérations pour recevoir des conseils personnalisés.");
+else{if(reste<0)L.push(`Vous prévoyez de dépenser <b>${f(-reste)}</b> de plus que vos revenus. Réduisez d’abord les postes qui pèsent le plus.`);else L.push(`Il vous reste <b>${f(reste)}</b> après vos dépenses prévues (${Math.round(reste/rev*100)} % de vos revenus).`);
+const ep=+s.dep["Épargne"]||0,tx=ep/rev;if(tx<.1)L.push("Votre épargne est sous 10 % de vos revenus. Mettez de côté une part dès la réception de l’argent, avant de dépenser.");else if(tx>=.2)L.push("Bravo : vous épargnez plus de 20 % de vos revenus.");
+const top=dp.filter(x=>x[0]!="Épargne"&&x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(top&&tot>0)L.push(`Votre plus gros poste est <b>${E(top[0])}</b> : ${Math.round(top[1]/tot*100)} % de vos dépenses (${f(top[1])}).`);
+if(!(+s.dep["Imprévus"]))L.push("Aucun budget pour les imprévus. Prévoyez une petite réserve pour les urgences.")}
+const late=due.filter(x=>dd(x.d)<0),soon=due.filter(x=>dd(x.d)>=0&&dd(x.d)<=7);
+if(late.length)L.push(`<b>${late.length}</b> facture(s) en retard pour ${f(sum(late.map(x=>+x.m||0)))}. Payez-les en priorité pour éviter les pénalités.`);
+if(soon.length)L.push(`<b>${soon.length}</b> facture(s) à payer cette semaine : ${f(sum(soon.map(x=>+x.m||0)))}.`);
+const d=new Date();RP=`Rapport Mini Bank — ${MOIS[d.getMonth()]} ${d.getFullYear()}\nRevenus : ${f(rev)}\nDépenses prévues : ${f(tot)}\nReste : ${f(reste)}\n\nPar catégorie :\n`+dp.filter(x=>x[1]>0).map(x=>`• ${x[0]} : ${f(x[1])}`).join("\n")+`\n\nFactures à payer : ${f(sum(due.map(x=>+x.m||0)))}`;
+return L.map(x=>`<div class="cs">${x}</div>`).join("")}
+function draw(){G();$("dvF").classList.toggle("on",!s.dvu);$("dvU").classList.toggle("on",s.dvu);if(document.activeElement!==$("tx"))$("tx").value=s.taux;
+const F=[...s.fact].sort((a,b)=>a.d.localeCompare(b.d)),due=F.filter(x=>!x.p);$("fTot").textContent=f(sum(due.map(x=>+x.m||0)));
+$("fL").innerHTML=F.map(x=>{const n=dd(x.d),st=x.p?["Payée","ok"]:n<0?["En retard "+(-n)+" j","no"]:n<=5?[n==0?"Aujourd’hui":"Dans "+n+" j","at"]:["À venir",""];return `<div class="it"><div><b>${E(x.n)}</b><small>${f(+x.m||0)} · ${fr(x.d)}${x.r?" · chaque mois":""}</small></div><span class="tg2 ${st[1]}">${st[0]}</span>${x.p?"":`<button data-fp="${x.id}">Payée</button>`}<button class="gh" data-fd="${x.id}">Suppr.</button></div>`}).join("")||'<p class="mu2">Aucune facture enregistrée.</p>';
+const late=due.filter(x=>dd(x.d)<0),soon=due.filter(x=>dd(x.d)>=0&&dd(x.d)<=3),R=$("rapp");R.hidden=!(late.length||soon.length);R.className="rapp"+(late.length?" late":"");
+R.textContent=late.length?`${late.length} facture(s) en retard : ${f(sum(late.map(x=>+x.m||0)))}. Ouvrez Outils pour les régler.`:`${soon.length} facture(s) à payer dans les 3 jours : ${f(sum(soon.map(x=>+x.m||0)))}.`;
+$("pL").innerHTML=s.proj.map(p=>{const t=sum(p.dep.map(x=>+x.m||0)),b=+p.b||0,pc=b?Math.min(100,Math.round(t/b*100)):0;return `<div class="pj"><div class="it" style="border:0;padding:0"><b>${E(p.n)}</b><button class="gh" data-pd="${p.id}">Suppr.</button></div><small class="mu2">Budget ${f(b)} · dépensé ${f(t)} · <b class="${b-t<0?"neg2":""}">reste ${f(b-t)}</b></small><div class="bar"><i style="width:${pc}%;${t>b?"background:#c0392b":""}"></i></div>${p.dep.map((x,i)=>`<div class="it"><span>${E(x.l)}</span><span>${f(+x.m||0)}</span><button class="gh" data-px="${p.id}:${i}">Retirer</button></div>`).join("")}<div class="row"><input placeholder="Dépense" data-l="${p.id}" style="flex:2"><input type="number" inputmode="numeric" placeholder="Montant FC" data-m="${p.id}" style="flex:1"><button data-pa="${p.id}">Ajouter</button></div></div>`}).join("")||'<p class="mu2">Aucun projet pour le moment.</p>';
+$("cons").innerHTML=conseils(due);
+try{if("Notification"in window&&Notification.permission=="granted"&&(late.length||soon.length)&&localStorage.getItem("mbnt")!=T()){localStorage.setItem("mbnt",T());navigator.serviceWorker.ready.then(r=>r.showNotification("Mini Bank",{body:R.textContent}))}}catch(e){}}
+const _r=render;render=function(){G();_r();draw()};
+$("dvF").onclick=()=>{s.dvu=false;render()};$("dvU").onclick=()=>{s.dvu=true;render()};$("tx").onchange=()=>{const v=+$("tx").value;if(v>0){s.taux=v;render()}};
+$("fA").onclick=()=>{const n=$("fN").value.trim(),m=+$("fM").value,d=$("fD").value;if(!n||!(m>0)||!d)return $("fE").textContent="Renseignez le nom, le montant et la date d’échéance.";$("fE").textContent="";G();s.fact.push({id:id(),n,m,d,r:$("fR").checked,p:false});$("fN").value=$("fM").value="";$("fR").checked=false;render()};
+$("fL").onclick=e=>{const p=e.target.dataset.fp,x=e.target.dataset.fd;G();if(p){const b=s.fact.find(y=>y.id==p);if(b){if(b.r)b.d=addM(b.d);else b.p=true}}if(x)s.fact=s.fact.filter(y=>y.id!=x);if(p||x)render()};
+$("pA").onclick=()=>{const n=$("pN").value.trim(),b=+$("pB").value;if(!n||!(b>0))return $("pE").textContent="Renseignez le nom et le budget du projet.";$("pE").textContent="";G();s.proj.push({id:id(),n,b,dep:[]});$("pN").value=$("pB").value="";render()};
+$("pL").onclick=e=>{const d=e.target.dataset;G();if(d.pd){s.proj=s.proj.filter(p=>p.id!=d.pd);render()}else if(d.px){const[a,i]=d.px.split(":"),p=s.proj.find(x=>x.id==a);if(p){p.dep.splice(+i,1);render()}}else if(d.pa){const p=s.proj.find(x=>x.id==d.pa),l=document.querySelector(`[data-l="${d.pa}"]`).value.trim(),m=+document.querySelector(`[data-m="${d.pa}"]`).value;if(p&&l&&m>0){p.dep.push({l,m});render()}}};
+$("rpS").onclick=async()=>{try{if(navigator.share)await navigator.share({text:RP});else{await navigator.clipboard.writeText(RP);$("rpS").textContent="Rapport copié";setTimeout(()=>$("rpS").textContent="Partager mon rapport",1800)}}catch(e){}};
+$("rpW").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(RP),"_blank");
+$("nt").onclick=async()=>{try{const r=await Notification.requestPermission();$("nt").textContent=r=="granted"?"Rappels activés":"Rappels refusés par ce téléphone"}catch(e){$("nt").textContent="Rappels non pris en charge ici"}};
+render()})();
+</script></body></html>
