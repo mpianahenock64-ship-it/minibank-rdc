@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mini Bank Mobile</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>window.__w=function(f){document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/'+f+'"><\/script>')};if(!window.firebase)__w("firebase-app-compat.js");</script>
+<script>if(!(window.firebase&&firebase.auth))__w("firebase-auth-compat.js");</script>
+<script>if(!(window.firebase&&firebase.firestore))__w("firebase-firestore-compat.js");</script>
+<script>addEventListener("load",function(){if(!(window.firebase&&firebase.auth&&firebase.firestore)){var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:999;background:#0b1210;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif";d.innerHTML="<h2>Connexion impossible</h2><p>Vérifiez votre connexion Internet, puis réessayez.</p><button onclick=location.reload() style=\"padding:12px 22px;border:0;border-radius:12px;background:#1a7f5a;color:#fff;font-size:1rem\">Réessayer</button>";document.body.appendChild(d)}});</script>
 <meta name="claude:search" content="Application de budget personnel Mini Bank Mobile. On suit son salaire, ses dépenses par catégorie, son épargne et ses soldes Cash, Airtel Money, Orange Money, M-Pesa et Banque, inscription par e-mail, bouton pour ajouter l’app à l’écran d’accueil, on colle un SMS de Mobile Money pour pré-remplir une opération, avec des boutons pour consulter son solde, son épargne et ses dépenses, des graphiques et un historique. Style application mobile à onglets, clair ou sombre.">
 <style>
 :root{--bg:#f2f7f4;--card:#fff;--tx:#14221b;--mu:#5f7168;--ac:#14915f;--g1:#0f7a4f;--g2:#0a4a33;--ok:#14915f;--bad:#d14343;--bd:#dde8e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -271,7 +275,7 @@ auth.onAuthStateChanged(async u=>{if(unsub){unsub();unsub=null}
  if(!u){$("gate").hidden=true;$("reg").hidden=false;return}
  window.profil={v:u.email?(u.emailVerified?"E-mail confirmé":"E-mail non confirmé"):"Téléphone confirmé par SMS",a:"Validé par l’administrateur"};$("reg").hidden=true;usr={n:localStorage.getItem("mbnom")||"",e:u.email||u.phoneNumber};showU();
  if(u.email&&!u.emailVerified){G("Vérifiez votre e-mail","Un message de confirmation a été envoyé à "+u.email+". Cliquez sur le lien, puis revenez ici.");$("gB").hidden=false;$("gB").textContent="J’ai confirmé";$("gB").onclick=async()=>{await u.reload();location.reload()};return}
- if(u.email===ADMIN_EMAIL){G("Compte administrateur","Utilisez l’application Mini Bank Admin pour gérer les utilisateurs.");return}
+ if(u.email===ADMIN_EMAIL){G("Compte administrateur","Ce compte sert uniquement à l’application Mini Bank Admin. Déconnectez-vous pour utiliser un autre compte ici.");$("gB").hidden=false;$("gB").textContent="Se déconnecter";$("gB").onclick=async()=>{await auth.signOut();location.reload()};return}
  G("Vérification…");
  unsub=fdb.doc("acces/"+u.uid).onSnapshot(async sn=>{
   if(sn.exists&&sn.data().ok&&sn.data().fin&&sn.data().fin<Date.now()){G("Abonnement expiré","Renouvelez votre abonnement pour continuer à utiliser Mini Bank.");PAY(u.uid)}
